@@ -1,0 +1,21 @@
+# Loader cache (downloaded Retrosheet files)
+loader/.cache/
+.venv/
+__pycache__/
+
+# dbt
+target/
+dbt_packages/
+logs/
+profiles.yml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform.lock.hcl.bak
+
+.env
+.DS_Store
+.idea/

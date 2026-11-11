@@ -1,0 +1,5 @@
+pandas>=2.1
+pyarrow>=14
+requests>=2.31
+snowflake-connector-python[pandas]>=3.6
+python-dotenv[cli]>=1.2.4

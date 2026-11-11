@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_events
+    description: One row per play-by-play event, typed and renamed, with runs scored on the event.
+    columns:
+      - name: event_key
+        tests: [unique, not_null]
+      - name: game_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_gamelogs')
+              field: game_id
+              config:
+                severity: warn   # surfaces game_id format mismatches without blocking the build
+      - name: outs_before
+        tests:
+          - accepted_values:
+              values: [0, 1, 2]
+              quote: false
+      - name: runs_on_event
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 4
+
+  - name: stg_gamelogs
+    description: One row per game from the game logs, the independent source used to reconcile event data.
+    columns:
+      - name: game_id
+        tests: [unique, not_null]
+
+  - name: stg_rosters
+    description: Season rosters.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [season, team_id, player_id]

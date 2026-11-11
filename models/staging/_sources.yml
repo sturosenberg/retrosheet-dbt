@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: retrosheet
+    description: >
+      Raw Retrosheet data loaded by loader/load_retrosheet.py, one full season per load.
+      The information used here was obtained free of charge from and is copyrighted by
+      Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org.
+    database: RETROSHEET
+    schema: RAW
+    tables:
+      - name: events
+        description: Play-by-play, one row per event, parsed by Chadwick cwevent (with header names).
+      - name: gamelogs
+        description: One row per game from the Retrosheet game logs. Independent of the event files.
+      - name: rosters
+        description: Season rosters, one row per player per team.

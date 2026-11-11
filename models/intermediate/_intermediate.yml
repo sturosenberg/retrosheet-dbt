@@ -1,0 +1,22 @@
+version: 1
+
+models:
+  - name: int_plate_appearances
+    description: One row per play-by-play event, typed and renamed, with runs scored on the event.
+    columns:
+      - name: event_key
+        tests: [unique, not_null]
+      - name: event_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_events')
+              field: event_key
+              config:
+                severity: warn   # surfaces game_id format mismatches without blocking the build
+
+#  - name: int_base_out_states
+#    description: One row per game from the game logs, the independent source used to reconcile event data.
+#    columns:
+#      - name: game_id
+#        tests: [unique, not_null]
