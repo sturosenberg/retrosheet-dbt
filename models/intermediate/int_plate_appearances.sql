@@ -38,6 +38,20 @@ formatted as (
         (runner_on_first_id is not null)::int + (runner_on_second_id is not null)::int + (runner_on_third_id is not null)::int runners_on,
         rbi,
         runs_on_event,
+        -- Runs scored from this event through the end of the half-inning.
+        -- Computed over all events (before the batter-event filter) so runs
+        -- on wild pitches, steals, balks, etc. are counted.
+        sum(runs_on_event) over (
+            partition by game_id, inning, is_home_batting
+            order by event_seq asc
+            rows between current row and unbounded following
+        ) runs_to_end_of_inning,
+        -- False for half-innings that ended before 3 outs (walk-offs,
+        -- unplayed/shortened bottom halves). Computed over all events so a
+        -- third out on a non-batter event (e.g. caught stealing) counts.
+        max(outs_before + outs_on_event) over (
+            partition by game_id, inning, is_home_batting
+        ) >= 3 is_complete_inning,
         -- Third out clears the bases; otherwise take the next event's runners
         -- from the same half-inning.
         case
@@ -50,6 +64,20 @@ formatted as (
                     event_seq asc
             )
         end runners_after,
+        concat(
+            case
+                when runner_on_first_id is not null then '1'
+                else '_'
+            END,
+            case
+                when runner_on_second_id is not null then '2'
+                else '_'
+            end,
+            case
+                when runner_on_third_id is not null then '3'
+                else '_'
+            end
+        ) runners_state,
         is_batter_event,
         case
             when event_type_code in (3, 2) then 'Out'
@@ -66,7 +94,10 @@ formatted as (
             when event_type_code = 17 then 'Reached on Interference'
             else NULL
         END outcome,
-        event_type_code
+        is_home_batting,
+        inning,
+        away_score_before,
+        home_score_before
     from
         source
 )
