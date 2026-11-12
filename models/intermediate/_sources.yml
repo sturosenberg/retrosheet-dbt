@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: staging
+    description: >
+      Staging Retrosheet data schema
+    database: RETROSHEET
+    schema: DEV_STAGING
+    tables:
+      - name: stg_events
+        description: Staged play-by-play events with renamed columns from the raw data.

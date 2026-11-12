@@ -1,0 +1,78 @@
+{{
+    config(
+        materialized='incremental',
+        incremental_strategy='delete+insert',
+        unique_key='season',
+    )
+}}
+
+with source as (
+
+    select * from {{ ref('stg_events') }}
+
+    {% if is_incremental() %}
+    where season >= (select coalesce(max(season), 0) from {{ this }})
+    {% if var('reload_seasons') | length > 0 %}
+       or season in ({{ var('reload_seasons') | join(', ') }})
+    {% endif %}
+    {% endif %}
+
+),
+formatted as (
+    select
+        season,
+        game_id,
+        event_key,
+        event_seq,
+        hit_value > 0 as is_hit,
+        hit_value as total_bases,
+        is_sacrifice_fly,
+        is_sacrifice_hit,
+        is_at_bat,
+        batter_id,
+        pitcher_id,
+        event_type_code in (14, 15) is_walk,
+        event_type_code = 16 is_hbp,
+        outs_before,
+        outs_before + outs_on_event outs_after,
+        (runner_on_first_id is not null)::int + (runner_on_second_id is not null)::int + (runner_on_third_id is not null)::int runners_on,
+        rbi,
+        runs_on_event,
+        -- Third out clears the bases; otherwise take the next event's runners
+        -- from the same half-inning.
+        case
+            when outs_before + outs_on_event >= 3 then 0
+            else lead(
+                (runner_on_first_id is not null)::int + (runner_on_second_id is not null)::int + (runner_on_third_id is not null)::int
+            ) over(
+                partition by game_id, inning, is_home_batting
+                order by
+                    event_seq asc
+            )
+        end runners_after,
+        is_batter_event,
+        case
+            when event_type_code in (3, 2) then 'Out'
+            when event_type_code = 19 then 'Fielder\'s Choice'
+            when event_type_code = 18 then 'Error'
+            when event_type_code = 16 then 'Hit by Pitch'
+            when event_type_code = 11 then 'Balk'
+            when event_type_code = 20 then 'Single'
+            when event_type_code = 21 then 'Double'
+            when event_type_code = 22 then 'Triple'
+            when event_type_code = 23 then 'Home Run'
+            when event_type_code = 14 then 'Walk'
+            when event_type_code = 15 then 'Intentional Walk'
+            when event_type_code = 17 then 'Reached on Interference'
+            else NULL
+        END outcome,
+        event_type_code
+    from
+        source
+)
+select
+    *
+from
+    formatted
+where
+    is_batter_event

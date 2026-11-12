@@ -42,6 +42,8 @@ renamed as (
         event_cd::int                               as event_type_code,
         bat_event_fl = 'T'                          as is_batter_event,
         ab_fl = 'T'                                 as is_at_bat,
+        sf_fl = 'T'                                 as is_sacrifice_fly,
+        sh_fl = 'T'                                 as is_sacrifice_hit,
         h_cd::int                                   as hit_value,
         event_outs_ct::int                          as outs_on_event,
         rbi_ct::int                                 as rbi,
