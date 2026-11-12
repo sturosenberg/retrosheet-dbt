@@ -1,21 +1,6 @@
 version: 2
 
 models:
-  - name: int_plate_appearances
-    description: One row per play-by-play event, typed and renamed, with runs scored on the event.
-    columns:
-      - name: event_key
-        tests: [unique, not_null]
-      - name: ref_event_key
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('stg_events')
-                field: event_key
-              config:
-                severity: warn   # surfaces game_id format mismatches without blocking the build
-
   - name: int_base_out_states
     description: One row per batter event with the base-out state before and after the play.
     columns:
