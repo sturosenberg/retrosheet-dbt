@@ -78,20 +78,44 @@ formatted as (
                 else '_'
             end
         ) runners_state,
+        case
+            when outs_before + outs_on_event >= 3 then NULL
+                else lead(
+                    concat(
+                case
+                    when runner_on_first_id is not null then '1'
+                    else '_'
+                END,
+                case
+                    when runner_on_second_id is not null then '2'
+                    else '_'
+                end,
+                case
+                    when runner_on_third_id is not null then '3'
+                    else '_'
+                end
+            )
+            ) over(
+                partition by game_id, inning, is_home_batting
+                order by
+                    event_seq asc
+            )
+        end runners_state_after,
         is_batter_event,
         case
-            when event_type_code in (3, 2) then 'Out'
-            when event_type_code = 19 then 'Fielder\'s Choice'
-            when event_type_code = 18 then 'Error'
-            when event_type_code = 16 then 'Hit by Pitch'
-            when event_type_code = 11 then 'Balk'
-            when event_type_code = 20 then 'Single'
-            when event_type_code = 21 then 'Double'
-            when event_type_code = 22 then 'Triple'
-            when event_type_code = 23 then 'Home Run'
-            when event_type_code = 14 then 'Walk'
-            when event_type_code = 15 then 'Intentional Walk'
-            when event_type_code = 17 then 'Reached on Interference'
+            when event_type_code = 2 then 'out'
+            when event_type_code = 3 then 'strikeout'
+            when event_type_code = 19 then 'fielders_choice'
+            when event_type_code = 18 then 'error'
+            when event_type_code = 16 then 'hit_by_pitch'
+            when event_type_code = 11 then 'balk'
+            when event_type_code = 20 then 'single'
+            when event_type_code = 21 then 'double'
+            when event_type_code = 22 then 'triple'
+            when event_type_code = 23 then 'home_run'
+            when event_type_code = 14 then 'walk'
+            when event_type_code = 15 then 'intentional_walk'
+            when event_type_code = 17 then 'interference'
             else NULL
         END outcome,
         is_home_batting,

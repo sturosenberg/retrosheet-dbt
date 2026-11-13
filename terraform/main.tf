@@ -190,7 +190,7 @@ resource "snowflake_grant_privileges_to_account_role" "transformer_raw_select_fu
 }
 
 # REPORTER can see schemas dbt creates; table-level SELECT comes from dbt's
-# `grants` config on the marts, so access is declared next to the models.
+# `grants` config on the dimension, so access is declared next to the models.
 resource "snowflake_grant_privileges_to_account_role" "reporter_future_schemas" {
   account_role_name = snowflake_account_role.role["REPORTER"].name
   privileges        = ["USAGE"]

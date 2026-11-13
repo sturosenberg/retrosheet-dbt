@@ -70,7 +70,7 @@ make rebuild RELOAD=2022,2023
 ## Roadmap
 
 - [X] `int_plate_appearances` (base-out state before and after each event)
-- [ ] `fct_run_expectancy` (RE24 matrix per season) and run value per plate appearance
+- [X] `mart_run_expectancy` (RE24 matrix per season) and run value per plate appearance
 - [ ] Player-season batting and pitching marts; wOBA weights derived from RE24
 - [ ] `snap_player_team` (SCD2 player-team history)
 - [ ] Semantic layer metrics: OBP, SLG, OPS, wOBA, ERA, runs per game

@@ -24,8 +24,13 @@ models:
     intermediate:
       +schema: intermediate
       +materialized: view
-    marts:
-      +schema: marts
+    fact:
+      +schema: fact
+      +materialized: table
+      +grants:
+        select: ["REPORTER"]
+    dimension:
+      +schema: dimension
       +materialized: table
       +grants:
         select: ["REPORTER"]
