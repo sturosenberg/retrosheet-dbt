@@ -6,6 +6,8 @@
     )
 }}
 
+-- aggregate hitter stats by season and team
+
 with ww as (
     select * from {{ ref('dim_woba_weights') }}
 ),
@@ -18,7 +20,6 @@ rosters as (
         season,
         max(first_name) first_name,
         max(last_name) last_name,
-        listagg(distinct team_id, ', ') teams,
         listagg(distinct position, ', ') positions
     from
         {{ ref('stg_rosters') }}
@@ -31,7 +32,7 @@ select
     r.first_name,
     r.last_name,
     pa.season,
-    teams,
+    team_batting as team,
     positions,
     round(
         sum(
@@ -61,6 +62,7 @@ select
     count_if(pa.outcome = 'home_run') "HR",
     count_if(pa.outcome = 'strikeout') so,
     round(hits / at_bats, 3) avg,
+    sum(pa.rbi) rbi,
     round(
         (hits + walks + hbp) / nullif(at_bats + walks + hbp + sf, 0),
         3
@@ -69,7 +71,8 @@ select
         sum(total_bases) / nullif(at_bats, 0),
         3
     ) slg,
-    obp + slg ops
+    obp + slg ops,
+    count_if(is_gdp) gdp,
 from
     pa
     left join ww on pa.outcome = ww.outcome

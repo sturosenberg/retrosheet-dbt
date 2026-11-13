@@ -10,9 +10,7 @@
 }}
 
 with source as (
-
     select * from {{ source('retrosheet', 'events') }}
-
     {% if is_incremental() %}
     where season >= (select coalesce(max(season), 0) from {{ this }})
     {% if var('reload_seasons') | length > 0 %}
@@ -23,7 +21,6 @@ with source as (
 ),
 
 renamed as (
-
     select
         game_id || '-' || event_id                  as event_key,
         season,
@@ -44,19 +41,21 @@ renamed as (
         ab_fl = 'T'                                 as is_at_bat,
         sf_fl = 'T'                                 as is_sacrifice_fly,
         sh_fl = 'T'                                 as is_sacrifice_hit,
+        dp_fl = 'T'                                 as is_double_play,
         h_cd::int                                   as hit_value,
         event_outs_ct::int                          as outs_on_event,
         rbi_ct::int                                 as rbi,
+        battedball_cd                               as batted_ball_type,
         nullif(base1_run_id, '')                    as runner_on_first_id,
         nullif(base2_run_id, '')                    as runner_on_second_id,
         nullif(base3_run_id, '')                    as runner_on_third_id,
         bat_dest_id::int                            as batter_dest,
         run1_dest_id::int                           as runner_first_dest,
         run2_dest_id::int                           as runner_second_dest,
-        run3_dest_id::int                           as runner_third_dest
-
+        run3_dest_id::int                           as runner_third_dest,
+        iff(bat_home_id = 1, home_team_id, away_team_id) as team_batting,
+        iff(bat_home_id = 0, home_team_id, away_team_id) as team_pitching
     from source
-
 )
 
 select

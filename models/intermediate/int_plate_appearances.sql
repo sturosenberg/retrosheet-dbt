@@ -30,7 +30,9 @@ formatted as (
         is_sacrifice_hit,
         is_at_bat,
         batter_id,
+        team_batting,
         pitcher_id,
+        team_pitching,
         event_type_code in (14, 15) is_walk,
         event_type_code = 16 is_hbp,
         outs_before,
@@ -121,7 +123,9 @@ formatted as (
         is_home_batting,
         inning,
         away_score_before,
-        home_score_before
+        home_score_before,
+        is_double_play,
+        case when is_double_play and batted_ball_type = 'G' then true else false end is_gdp,
     from
         source
 )
