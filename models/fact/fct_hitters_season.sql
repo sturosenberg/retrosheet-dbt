@@ -25,6 +25,9 @@ ww as (
     group by
         1
 ),
+league_avg as (
+    select * from {{ ref('fct_league_season_averages') }}
+),
 totals as (
     select
         batter_id,
@@ -53,7 +56,8 @@ totals as (
     group by
         batter_id,
         season
-)
+),
+stats as (
 select
     t.batter_id,
     t.first_name,
@@ -97,3 +101,11 @@ select
 from
     totals t
     left join ww on ww.season = t.season
+)
+select
+    s.*,
+    -- not park-adjusted
+    round(100 * (s.obp / nullif(l.obp, 0) + s.slg / nullif(l.slg, 0) - 1)) ops_plus
+from
+    stats s
+    left join league_avg l on l.season = s.season
