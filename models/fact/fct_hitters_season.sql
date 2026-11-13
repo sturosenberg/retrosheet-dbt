@@ -6,84 +6,94 @@
     )
 }}
 
--- aggregate hitter stats by season
+-- aggregate hitter stats by season, rolled up from season+team
 
-with ww as (
-    select * from {{ ref('dim_woba_weights') }}
+with hst as (
+    select * from {{ ref('fct_hitters_season_team') }}
 ),
-pa as (
-    select * from {{ ref('int_plate_appearances') }}
-),
-rosters as (
+ww as (
     select
-        player_id,
         season,
-        max(first_name) first_name,
-        max(last_name) last_name,
-        listagg(distinct team_id, ', ') teams,
-        listagg(distinct position, ', ') positions
+        max(case when outcome = 'walk' then woba_weight end) w_ubb,
+        max(case when outcome = 'hit_by_pitch' then woba_weight end) w_hbp,
+        max(case when outcome = 'single' then woba_weight end) w_1b,
+        max(case when outcome = 'double' then woba_weight end) w_2b,
+        max(case when outcome = 'triple' then woba_weight end) w_3b,
+        max(case when outcome = 'home_run' then woba_weight end) w_hr
     from
-        {{ ref('stg_rosters') }}
+        {{ ref('dim_woba_weights') }}
     group by
-        1,
-        2
+        1
+),
+totals as (
+    select
+        batter_id,
+        any_value(first_name) first_name,
+        any_value(last_name) last_name,
+        season,
+        listagg(distinct team, ', ') teams,
+        any_value(positions) positions,
+        sum(plate_appearances) plate_appearances,
+        sum(hits) hits,
+        sum(walks) walks,
+        sum(ibb) ibb,
+        sum(hbp) hbp,
+        sum(sf) sf,
+        nullif(coalesce(sum(at_bats), 0), 0) at_bats,
+        sum("1B") "1B",
+        sum("2B") "2B",
+        sum("3B") "3B",
+        sum("HR") "HR",
+        sum(so) so,
+        sum(tb) tb,
+        sum(rbi) rbi,
+        sum(gdp) gdp
+    from
+        hst
+    group by
+        batter_id,
+        season
 )
 select
-    pa.batter_id,
-    r.first_name,
-    r.last_name,
-    pa.season,
-    teams,
-    positions,
+    t.batter_id,
+    t.first_name,
+    t.last_name,
+    t.season,
+    t.teams,
+    t.positions,
     round(
-        sum(
-            case
-                when pa.outcome in ('walk', 'hit_by_pitch', 'single', 'double', 'triple', 'home_run')
-                    then ww.woba_weight
-                else 0
-            end
-        ) / nullif(count_if(
-            pa.is_at_bat
-            or pa.outcome = 'walk'
-            or pa.is_sacrifice_fly
-            or pa.is_hbp
-        ), 0),
+        (
+            coalesce(ww.w_ubb, 0) * (t.walks - t.ibb)
+            + coalesce(ww.w_hbp, 0) * t.hbp
+            + coalesce(ww.w_1b, 0) * t."1B"
+            + coalesce(ww.w_2b, 0) * t."2B"
+            + coalesce(ww.w_3b, 0) * t."3B"
+            + coalesce(ww.w_hr, 0) * t."HR"
+        ) / nullif(coalesce(t.at_bats, 0) + (t.walks - t.ibb) + t.sf + t.hbp, 0),
         3
     ) as woba,
-    count(*) as plate_appearances,
-    count_if(pa.is_hit) hits,
-    count_if(pa.is_walk) walks,
-    count_if(pa.outcome = 'intentional_walk') ibb,
-    count_if(pa.is_hbp) hbp,
-    count_if(pa.is_sacrifice_fly) sf,
-    nullif(count_if(is_at_bat), 0) at_bats,
-    count_if(pa.outcome = 'single') "1B",
-    count_if(pa.outcome = 'double') "2B",
-    count_if(pa.outcome = 'triple') "3B",
-    count_if(pa.outcome = 'home_run') "HR",
-    count_if(pa.outcome = 'strikeout') so,
-    round(hits / at_bats, 3) avg,
-    sum(pa.rbi) rbi,
+    t.plate_appearances,
+    t.hits,
+    t.walks,
+    t.ibb,
+    t.hbp,
+    t.sf,
+    t.at_bats,
+    t."1B",
+    t."2B",
+    t."3B",
+    t."HR",
+    t.so,
+    t.tb,
+    round(t.hits / t.at_bats, 3) avg,
+    t.rbi,
     round(
-        (hits + walks + hbp) / nullif(at_bats + walks + hbp + sf, 0),
+        (t.hits + t.walks + t.hbp) / nullif(t.at_bats + t.walks + t.hbp + t.sf, 0),
         3
     ) obp,
-    round(
-        sum(total_bases) / nullif(at_bats, 0),
-        3
-    ) slg,
+    round(t.tb / t.at_bats, 3) slg,
     obp + slg ops,
-    count_if(is_gdp) gdp,
+    t.gdp
 from
-    pa
-    left join ww on pa.outcome = ww.outcome
-    and pa.season = ww.season
-    left join rosters r on r.player_id = pa.batter_id
-    and r.season = pa.season
-group by
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
+    totals t
+    left join ww on ww.season = t.season

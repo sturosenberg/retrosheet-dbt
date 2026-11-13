@@ -1,4 +1,4 @@
--- Aggregate reconciliation: per-season totals in int_base_out_states must equal
+-- Aggregate reconciliation: per-season totals in int_plate_appearances must equal
 -- the same totals computed from batter events in stg_events.
 -- Any row returned is a season where a total disagrees. This also catches
 -- seasons missing from either side, e.g. after an incremental run.
@@ -31,7 +31,7 @@ int_totals as (
         count_if(is_hbp)                            as hit_by_pitch,
         sum(rbi)                                    as rbi,
         sum(runs_on_event)                          as runs
-    from {{ ref('int_base_out_states') }}
+    from {{ ref('int_plate_appearances') }}
     group by season
 
 )

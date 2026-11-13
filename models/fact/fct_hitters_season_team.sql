@@ -61,16 +61,14 @@ select
     count_if(pa.outcome = 'triple') "3B",
     count_if(pa.outcome = 'home_run') "HR",
     count_if(pa.outcome = 'strikeout') so,
+    sum(pa.total_bases) tb,
     round(hits / at_bats, 3) avg,
     sum(pa.rbi) rbi,
     round(
         (hits + walks + hbp) / nullif(at_bats + walks + hbp + sf, 0),
         3
     ) obp,
-    round(
-        sum(total_bases) / nullif(at_bats, 0),
-        3
-    ) slg,
+    round(tb / at_bats, 3) slg,
     obp + slg ops,
     count_if(is_gdp) gdp,
 from

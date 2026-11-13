@@ -18,6 +18,8 @@ vars:
 
 models:
   retrosheet_dbt:
+    # incremental models: add new columns to existing tables instead of silently dropping them
+    +on_schema_change: append_new_columns
     staging:
       +schema: staging
       +materialized: view

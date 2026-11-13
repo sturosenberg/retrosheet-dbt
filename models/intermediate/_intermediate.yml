@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: int_base_out_states
+  - name: int_plate_appearances
     description: One row per batter event with the base-out state before and after the play.
     columns:
       - name: event_key
