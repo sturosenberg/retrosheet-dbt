@@ -42,6 +42,7 @@ renamed as (
         sf_fl = 'T'                                 as is_sacrifice_fly,
         sh_fl = 'T'                                 as is_sacrifice_hit,
         dp_fl = 'T'                                 as is_double_play,
+        leadoff_fl = 'T'                            as is_lead_off,
         h_cd::int                                   as hit_value,
         event_outs_ct::int                          as outs_on_event,
         rbi_ct::int                                 as rbi,
@@ -54,7 +55,10 @@ renamed as (
         run2_dest_id::int                           as runner_second_dest,
         run3_dest_id::int                           as runner_third_dest,
         iff(bat_home_id = 1, home_team_id, away_team_id) as team_batting,
-        iff(bat_home_id = 0, home_team_id, away_team_id) as team_pitching
+        iff(bat_home_id = 0, home_team_id, away_team_id) as team_pitching,
+        nullif(run1_resp_pit_id, '')                as runner_first_resp_pit,
+        nullif(run2_resp_pit_id, '')                as runner_second_resp_pit,
+        nullif(run3_resp_pit_id, '')                as runner_third_resp_pit
     from source
 )
 
