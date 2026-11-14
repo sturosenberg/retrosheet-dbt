@@ -25,5 +25,7 @@ select
     nullif(forfeit_info, '')                        as forfeit_info,
     park_id,
     try_to_number(attendance)                       as attendance,
-    try_to_number(duration_minutes)                 as duration_minutes
+    try_to_number(duration_minutes)                 as duration_minutes,
+    f94                                             as winning_pitcher_id,
+    f96                                             as losing_pitcher_id
 from source
