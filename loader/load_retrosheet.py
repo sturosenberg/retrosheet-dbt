@@ -1,4 +1,4 @@
-"""Download Retrosheet event files, game logs and rosters, parse them, and load them
+"""Download Retrosheet event files, game logs, rosters and teams, parse them, and load them
 into Snowflake (RETROSHEET.RAW).
 
 Each season is replaced in full: its rows are deleted and reloaded, so rerunning a
@@ -58,6 +58,9 @@ GAMELOG_COLUMNS = GAMELOG_NAMED_COLUMNS + [
 
 ROSTER_COLUMNS = ["PLAYER_ID", "LAST_NAME", "FIRST_NAME", "BATS", "THROWS", "TEAM_ID", "POSITION"]
 
+# TEAMyyyy in each season's event zip: one row per team that season, no header.
+TEAM_COLUMNS = ["TEAM_ID", "LEAGUE", "CITY", "NICKNAME"]
+
 
 def parse_seasons(spec: str) -> list[int]:
     """Turn '2023' or '2021-2023' into a list of seasons."""
@@ -109,6 +112,14 @@ def read_rosters(event_dir: Path) -> pd.DataFrame:
         for path in sorted(event_dir.glob("*.ROS"))
     ]
     return pd.concat(frames, ignore_index=True)
+
+
+def read_teams(season: int, event_dir: Path) -> pd.DataFrame:
+    matches = [p for p in event_dir.iterdir() if p.name.upper() == f"TEAM{season}"]
+    if not matches:
+        raise FileNotFoundError(f"TEAM{season} not found in {event_dir}")
+    return pd.read_csv(matches[0], header=None, names=TEAM_COLUMNS, dtype=str,
+                       encoding="latin-1", keep_default_na=False)
 
 
 def read_gamelogs(season: int, gamelog_dir: Path) -> pd.DataFrame:
@@ -179,6 +190,7 @@ def main() -> None:
                 event_dir = extract(events_zip, CACHE_DIR / f"{season}eve")
                 tables["EVENTS"] = read_events(season, event_dir)
                 tables["ROSTERS"] = read_rosters(event_dir)
+                tables["TEAMS"] = read_teams(season, event_dir)
 
             for table, df in tables.items():
                 if conn is None:

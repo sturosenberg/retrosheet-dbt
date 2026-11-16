@@ -15,3 +15,5 @@ sources:
         description: One row per game from the Retrosheet game logs. Independent of the event files.
       - name: rosters
         description: Season rosters, one row per player per team.
+      - name: teams
+        description: Teams per season (TEAMyyyy from the event files), including All-Star teams.

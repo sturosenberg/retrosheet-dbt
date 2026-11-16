@@ -40,3 +40,10 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [season, team_id, player_id]
+
+  - name: stg_teams
+    description: Teams per season, including the All-Star teams.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, team_id]

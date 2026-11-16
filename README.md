@@ -2,7 +2,7 @@
 
 MLB play-by-play from Retrosheet, modeled in dbt on Snowflake.
 
-- **Loader** (`loader/`): downloads Retrosheet event files, game logs and rosters, parses play-by-play with Chadwick, and replaces whole seasons in `RETROSHEET.RAW`.
+- **Loader** (`loader/`): downloads Retrosheet event files, game logs, rosters and teams, parses play-by-play with Chadwick, and replaces whole seasons in `RETROSHEET.RAW`.
 - **Infrastructure** (`terraform/`): Snowflake roles (`LOADER`, `TRANSFORMER`, `REPORTER`), one warehouse per workload with 60-second auto-suspend, and a monthly resource monitor that suspends everything at the credit cap.
 - **dbt** (`models/`, `tests/`): staging models with typed columns, an incremental-by-season event model, and a reconciliation test that checks play-by-play runs against the independently compiled game logs.
 
@@ -66,14 +66,15 @@ make rebuild RELOAD=2022,2023
 | Every event's game exists in the game logs (warn) | `stg_events.game_id` relationships test |
 | Outs before an event are 0, 1 or 2 | `stg_events.outs_before` |
 | One roster row per player, team and season | `stg_rosters` |
+| One team row per team and season | `stg_teams` |
 
 ## Roadmap
 
 - [X] `int_plate_appearances` (base-out state before and after each event)
 - [X] `mart_run_expectancy` (RE24 matrix per season) and run value per plate appearance
-- [ ] Player-season batting and pitching marts; wOBA weights derived from RE24
+- [X] Player-season batting and pitching marts; wOBA weights derived from RE24
 - [ ] `snap_player_team` (SCD2 player-team history)
-- [ ] Semantic layer metrics: OBP, SLG, OPS, wOBA, ERA, runs per game
+- [X] Semantic layer metrics: OBP, SLG, OPS, wOBA, ERA, runs per game
 - [ ] GitHub Actions: sqlfluff lint + `dbt build --select state:modified+` in a per-PR schema
 - [ ] Clustering by season, with credit usage before and after
 - [ ] Tableau Public dashboard
