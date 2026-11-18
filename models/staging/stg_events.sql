@@ -58,7 +58,19 @@ renamed as (
         iff(bat_home_id = 0, home_team_id, away_team_id) as team_pitching,
         nullif(run1_resp_pit_id, '')                as runner_first_resp_pit,
         nullif(run2_resp_pit_id, '')                as runner_second_resp_pit,
-        nullif(run3_resp_pit_id, '')                as runner_third_resp_pit
+        nullif(run3_resp_pit_id, '')                as runner_third_resp_pit,
+        -- who was actually on the field, which can differ from the responsible
+        -- batter/pitcher after a mid-plate-appearance substitution
+        nullif(bat_id, '')                          as batter_at_plate_id,
+        nullif(pit_id, '')                          as fielder_pos1_id,
+        nullif(pos2_fld_id, '')                     as fielder_pos2_id,
+        nullif(pos3_fld_id, '')                     as fielder_pos3_id,
+        nullif(pos4_fld_id, '')                     as fielder_pos4_id,
+        nullif(pos5_fld_id, '')                     as fielder_pos5_id,
+        nullif(pos6_fld_id, '')                     as fielder_pos6_id,
+        nullif(pos7_fld_id, '')                     as fielder_pos7_id,
+        nullif(pos8_fld_id, '')                     as fielder_pos8_id,
+        nullif(pos9_fld_id, '')                     as fielder_pos9_id
     from source
 )
 

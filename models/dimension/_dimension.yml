@@ -13,3 +13,17 @@ models:
     columns:
       - name: league
         tests: [not_null]
+
+  - name: dim_player_team_stints
+    description: >
+      Player-team history, one row per continuous stint of a player with a team, from
+      game appearances (batting, running or fielding). valid_from is the stint's first
+      game; valid_to is the first game of the player's next stint (exclusive), null for
+      the most recent stint.
+    columns:
+      - name: stint_key
+        tests: [unique, not_null]
+      - name: player_id
+        tests: [not_null]
+      - name: team_id
+        tests: [not_null]

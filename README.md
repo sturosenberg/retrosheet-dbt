@@ -73,7 +73,7 @@ make rebuild RELOAD=2022,2023
 - [X] `int_plate_appearances` (base-out state before and after each event)
 - [X] `mart_run_expectancy` (RE24 matrix per season) and run value per plate appearance
 - [X] Player-season batting and pitching marts; wOBA weights derived from RE24
-- [ ] `snap_player_team` (SCD2 player-team history)
+- [X] `snap_player_team` (SCD2 player-team history)
 - [X] Semantic layer metrics: OBP, SLG, OPS, wOBA, ERA, runs per game
 - [ ] GitHub Actions: sqlfluff lint + `dbt build --select state:modified+` in a per-PR schema
 - [ ] Clustering by season, with credit usage before and after
