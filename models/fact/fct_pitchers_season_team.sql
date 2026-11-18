@@ -12,7 +12,7 @@ with events as (
     select * from {{ ref('stg_events') }}
 ),
 fip as (
-    select season, fip_constant from {{ ref('dim_fip_constants') }}
+    select season, fip_constant, lg_era from {{ ref('dim_fip_constants') }}
 ),
 earned_runs as (
     select * from {{ ref('dim_pit_earned_runs') }}
@@ -118,6 +118,16 @@ select
             + f.fip_constant,
         2
     ) fip,
+    -- ERA- and FIP-: 100 = league average, lower is better. Not park-adjusted;
+    -- relative to MLB-wide ERA (league FIP equals league ERA by construction of
+    -- the FIP constant). Built from unrounded ERA and FIP.
+    round(100 * (27 * coalesce(er.earned_runs, 0) / nullif(c.outs, 0)) / nullif(f.lg_era, 0)) era_minus,
+    round(
+        100 * (
+            3 * (13 * c.hr + 3 * (c.bb + c.hbp) - 2 * c.k) / nullif(c.outs, 0)
+                + f.fip_constant
+        ) / nullif(f.lg_era, 0)
+    ) fip_minus,
     round(3 * (c.bb + c.h) / nullif(c.outs, 0), 2) whip,
     round(100 * c.k / c.tbf, 1) k_pct,
     round(100 * c.bb / c.tbf, 1) bb_pct,

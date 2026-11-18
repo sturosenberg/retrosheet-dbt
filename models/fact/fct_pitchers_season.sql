@@ -12,7 +12,10 @@ with pst as (
     select * from {{ ref('fct_pitchers_season_team') }}
 ),
 fip as (
-    select season, fip_constant from {{ ref('dim_fip_constants') }}
+    select season, fip_constant, lg_era from {{ ref('dim_fip_constants') }}
+),
+qualifying as (
+    select season, min_outs from {{ ref('dim_qualifying_thresholds') }} where league = 'MLB'
 ),
 totals as (
     select
@@ -70,11 +73,24 @@ select
             + f.fip_constant,
         2
     ) fip,
+    -- ERA- and FIP-: 100 = league average, lower is better. Not park-adjusted;
+    -- relative to MLB-wide ERA (league FIP equals league ERA by construction of
+    -- the FIP constant). Built from unrounded ERA and FIP.
+    round(100 * (27 * t.er / nullif(t.outs, 0)) / nullif(f.lg_era, 0)) era_minus,
+    round(
+        100 * (
+            3 * (13 * t.hr + 3 * (t.bb + t.hbp) - 2 * t.k) / nullif(t.outs, 0)
+                + f.fip_constant
+        ) / nullif(f.lg_era, 0)
+    ) fip_minus,
     round(3 * (t.bb + t.h) / nullif(t.outs, 0), 2) whip,
     round(100 * t.k / t.tbf, 1) k_pct,
     round(100 * t.bb / t.tbf, 1) bb_pct,
     round(27 * t.k / nullif(t.outs, 0), 2) k_nine,
-    round(27 * t.bb / nullif(t.outs, 0), 2) bb_nine
+    round(27 * t.bb / nullif(t.outs, 0), 2) bb_nine,
+    -- 1 inning pitched per team game, across all teams the pitcher played for
+    coalesce(t.outs >= q.min_outs, false) is_qualified
 from
     totals t
     left join fip f on f.season = t.season
+    left join qualifying q on q.season = t.season

@@ -23,3 +23,38 @@ models:
                 values: [hits, 2b, 3b, hr, rbi, walks, tb, avg, obp, slg, ops, woba, ops_plus]
       - name: batter_id
         tests: [not_null]
+
+  - name: fct_hitters_season
+    columns:
+      - name: is_qualified
+        description: Player had at least 3.1 plate appearances per team game (MLB-wide, all teams combined).
+        tests: [not_null]
+
+  - name: fct_pitchers_season
+    columns:
+      - name: is_qualified
+        description: Pitcher threw at least 1 inning per team game (MLB-wide, all teams combined).
+        tests: [not_null]
+
+  - name: fct_pitchers_leaders_season
+    description: >
+      Pitching leaders per season, one row per season, league, stat and leader (ties
+      produce multiple rows). league is 'AL', 'NL', etc., or 'MLB' for the majors as a
+      whole. Rate stats require 1 inning pitched per team game. For era, fip, era_minus,
+      fip_minus, whip, bb_pct and bb_nine the leader is the lowest value.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, league, stat, pitcher_id]
+    columns:
+      - name: season
+        tests: [not_null]
+      - name: league
+        tests: [not_null]
+      - name: stat
+        tests:
+          - accepted_values:
+              arguments:
+                values: [w, k, innings, g, gs, era, fip, era_minus, fip_minus, whip, k_pct, bb_pct, k_nine, bb_nine]
+      - name: pitcher_id
+        tests: [not_null]

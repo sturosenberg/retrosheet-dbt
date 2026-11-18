@@ -32,29 +32,8 @@ ww as (
 league_avg as (
     select * from {{ ref('fct_league_season_averages') }}
 ),
-team_games as (
-    select g.season, g.team_id, t.league, count(*) games
-    from (
-        select season, home_team_id team_id from {{ ref('stg_gamelogs') }}
-        union all
-        select season, away_team_id from {{ ref('stg_gamelogs') }}
-    ) g
-    left join {{ ref('stg_teams') }} t on t.season = g.season and t.team_id = g.team_id
-    group by
-        1,
-        2,
-        3
-),
--- minimum plate appearances for rate stats, from the longest team schedule
 qualifying as (
-    select
-        season,
-        coalesce(league, 'MLB') league,
-        round(3.1 * max(games)) min_pa
-    from
-        team_games
-    group by
-        grouping sets ((season, league), (season))
+    select season, league, min_pa from {{ ref('dim_qualifying_thresholds') }}
 ),
 -- each player's totals within each league, plus across all of MLB
 totals as (

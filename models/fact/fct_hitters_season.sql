@@ -28,6 +28,9 @@ ww as (
 league_avg as (
     select * from {{ ref('fct_league_season_averages') }}
 ),
+qualifying as (
+    select season, min_pa from {{ ref('dim_qualifying_thresholds') }} where league = 'MLB'
+),
 totals as (
     select
         batter_id,
@@ -107,7 +110,10 @@ from
 select
     s.*,
     -- not park-adjusted
-    round(100 * (s.obp / nullif(l.obp, 0) + s.slg / nullif(l.slg, 0) - 1)) ops_plus
+    round(100 * (s.obp / nullif(l.obp, 0) + s.slg / nullif(l.slg, 0) - 1)) ops_plus,
+    -- 3.1 PA per team game, across all teams the player played for
+    coalesce(s.plate_appearances >= q.min_pa, false) is_qualified
 from
     stats s
     left join league_avg l on l.season = s.season
+    left join qualifying q on q.season = s.season

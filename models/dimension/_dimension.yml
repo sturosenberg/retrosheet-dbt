@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: dim_qualifying_thresholds
+    description: >
+      Minimum playing time to qualify for rate stats per season and league ('MLB' for the
+      majors as a whole), based on the longest team schedule: 3.1 PA per team game for
+      hitters, 1 IP per team game for pitchers.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, league]
+    columns:
+      - name: league
+        tests: [not_null]
