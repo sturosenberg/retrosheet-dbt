@@ -35,6 +35,7 @@ totals as (
         any_value(last_name) last_name,
         season,
         listagg(distinct team, ', ') teams,
+        listagg(distinct league, ', ') within group (order by league) leagues,
         any_value(positions) positions,
         sum(plate_appearances) plate_appearances,
         sum(hits) hits,
@@ -64,6 +65,7 @@ select
     t.last_name,
     t.season,
     t.teams,
+    t.leagues,
     t.positions,
     round(
         (

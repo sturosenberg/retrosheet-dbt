@@ -27,6 +27,7 @@ ww as (
 )
 select
     t.season,
+    t.leagues,
     round(t.hits / nullif(t.at_bats, 0), 3) avg,
     round(
         (t.hits + t.walks + t.hbp) / nullif(t.at_bats + t.walks + t.hbp + t.sf, 0),

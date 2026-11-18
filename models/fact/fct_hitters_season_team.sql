@@ -27,6 +27,9 @@ rosters as (
         1,
         2
 ),
+teams as (
+    select season, team_id, league from {{ ref('stg_teams') }}
+),
 league_avg as (
     select * from {{ ref('fct_league_season_averages') }}
 ),
@@ -37,6 +40,7 @@ select
     r.last_name,
     pa.season,
     team_batting as team,
+    tm.league,
     positions,
     round(
         sum(
@@ -81,13 +85,16 @@ from
     and pa.season = ww.season
     left join rosters r on r.player_id = pa.batter_id
     and r.season = pa.season
+    left join teams tm on tm.team_id = pa.team_batting
+    and tm.season = pa.season
 group by
     1,
     2,
     3,
     4,
     5,
-    6
+    6,
+    7
 )
 select
     s.*,

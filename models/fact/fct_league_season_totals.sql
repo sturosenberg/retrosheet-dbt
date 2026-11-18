@@ -22,9 +22,13 @@ with games as (
     group by
         season
 ),
+teams as (
+    select season, team_id, league from {{ ref('stg_teams') }}
+),
 hitting as (
     select
-        season,
+        pa.season,
+        listagg(distinct tm.league, ', ') within group (order by tm.league) leagues,
         count(distinct team_batting) teams,
         count(distinct batter_id) batters,
         count(*) plate_appearances,
@@ -43,9 +47,10 @@ hitting as (
         sum(rbi) rbi,
         count_if(is_gdp) gdp
     from
-        {{ ref('int_plate_appearances') }}
+        {{ ref('int_plate_appearances') }} pa
+        left join teams tm on tm.season = pa.season and tm.team_id = pa.team_batting
     group by
-        season
+        pa.season
 )
 select
     h.season,

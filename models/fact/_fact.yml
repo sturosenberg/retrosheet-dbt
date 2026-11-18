@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: fct_hitters_leaders_season
+    description: >
+      Hitting leaders per season, one row per season, league, stat and leader (ties
+      produce multiple rows). league is 'AL', 'NL', etc., or 'MLB' for the majors as a
+      whole. Rate stats (avg, obp, slg, ops, woba, ops_plus) require 3.1 plate
+      appearances per team game.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, league, stat, batter_id]
+    columns:
+      - name: season
+        tests: [not_null]
+      - name: league
+        tests: [not_null]
+      - name: stat
+        tests:
+          - accepted_values:
+              arguments:
+                values: [hits, 2b, 3b, hr, rbi, walks, tb, avg, obp, slg, ops, woba, ops_plus]
+      - name: batter_id
+        tests: [not_null]

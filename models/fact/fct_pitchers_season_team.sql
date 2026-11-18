@@ -46,6 +46,9 @@ record as (
         2,
         3
 ),
+teams as (
+    select season, team_id, league from {{ ref('stg_teams') }}
+),
 rosters as (
     select
         player_id,
@@ -92,6 +95,7 @@ select
     r.first_name,
     r.last_name,
     c.team,
+    tm.league,
     coalesce(rec.wins, 0) w,
     coalesce(rec.losses, 0) l,
     c.g,
@@ -122,6 +126,7 @@ select
 from
     counts c
     left join rosters r on r.season = c.season and r.player_id = c.pitcher_id
+    left join teams tm on tm.season = c.season and tm.team_id = c.team
     left join fip f on f.season = c.season
     left join earned_runs er on er.season = c.season and er.team = c.team and er.pitcher_id = c.pitcher_id
     left join record rec on rec.season = c.season and rec.team = c.team and rec.pitcher_id = c.pitcher_id
