@@ -28,6 +28,28 @@ ww as (
 league_avg as (
     select * from {{ ref('fct_league_season_averages') }}
 ),
+position_avg as (
+    select season, position, ops from {{ ref('fct_hitters_season_position') }}
+),
+-- position with the most plate appearances (PH/PR excluded), all teams combined
+primary_position as (
+    select
+        batter_id,
+        season,
+        batter_defensive_position position
+    from
+        {{ ref('int_plate_appearances') }}
+    where
+        batter_defensive_position is not null
+    group by
+        1,
+        2,
+        3
+    qualify row_number() over (
+        partition by batter_id, season
+        order by count(*) desc, batter_defensive_position
+    ) = 1
+),
 qualifying as (
     select season, min_pa from {{ ref('dim_qualifying_thresholds') }} where league = 'MLB'
 ),
@@ -112,8 +134,15 @@ select
     -- not park-adjusted
     round(100 * (s.obp / nullif(l.obp, 0) + s.slg / nullif(l.slg, 0) - 1)) ops_plus,
     -- 3.1 PA per team game, across all teams the player played for
-    coalesce(s.plate_appearances >= q.min_pa, false) is_qualified
+    coalesce(s.plate_appearances >= q.min_pa, false) is_qualified,
+    pp.position primary_position,
+    -- player OPS minus MLB-wide OPS at primary position
+    round(s.ops - pa.ops, 3) ops_vs_position
 from
     stats s
     left join league_avg l on l.season = s.season
     left join qualifying q on q.season = s.season
+    left join primary_position pp on pp.batter_id = s.batter_id
+    and pp.season = s.season
+    left join position_avg pa on pa.season = s.season
+    and pa.position = pp.position

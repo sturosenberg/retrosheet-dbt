@@ -70,7 +70,8 @@ renamed as (
         nullif(pos6_fld_id, '')                     as fielder_pos6_id,
         nullif(pos7_fld_id, '')                     as fielder_pos7_id,
         nullif(pos8_fld_id, '')                     as fielder_pos8_id,
-        nullif(pos9_fld_id, '')                     as fielder_pos9_id
+        nullif(pos9_fld_id, '')                     as fielder_pos9_id,
+        bat_fld_cd                                  as batter_defensive_position,
     from source
 )
 

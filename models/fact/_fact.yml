@@ -29,6 +29,15 @@ models:
       - name: is_qualified
         description: Player had at least 3.1 plate appearances per team game (MLB-wide, all teams combined).
         tests: [not_null]
+      - name: primary_position
+        description: >
+          Defensive position with the most plate appearances in the season, all teams
+          combined. Pinch-hit/pinch-run PAs ignored; ties broken alphabetically. Null if
+          the player only pinch-hit or pinch-ran.
+      - name: ops_vs_position
+        description: >
+          Player OPS minus the MLB-wide OPS of all hitters at their primary position
+          that season (from fct_hitters_season_position). Positive = above position average.
 
   - name: fct_pitchers_season
     columns:

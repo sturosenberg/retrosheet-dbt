@@ -126,6 +126,17 @@ formatted as (
         home_score_before,
         is_double_play,
         case when is_double_play and batted_ball_type = 'G' then true else false end is_gdp,
+        case when batter_defensive_position = 1 then 'P'
+             when batter_defensive_position = 2 then 'C'
+             when batter_defensive_position = 3 then '1B'
+             when batter_defensive_position = 4 then '2B'
+             when batter_defensive_position = 5 then '3B'
+             when batter_defensive_position = 6 then 'SS'
+             when batter_defensive_position = 7 then 'LF'
+             when batter_defensive_position = 8 then 'CF'
+             when batter_defensive_position = 9 then 'RF'
+             when batter_defensive_position = 10 then 'DH'
+        end batter_defensive_position
     from
         source
 )

@@ -20,7 +20,6 @@ rosters as (
         season,
         max(first_name) first_name,
         max(last_name) last_name,
-        listagg(distinct position, ', ') positions
     from
         {{ ref('stg_rosters') }}
     group by
@@ -41,7 +40,7 @@ select
     pa.season,
     team_batting as team,
     tm.league,
-    positions,
+    listagg(distinct pa.batter_defensive_position, ', ')  within group (order by batter_defensive_position) as positions,
     round(
         sum(
             case
@@ -93,8 +92,7 @@ group by
     3,
     4,
     5,
-    6,
-    7
+    6
 )
 select
     s.*,
