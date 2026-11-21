@@ -6,6 +6,7 @@
 #   make load SEASONS=2021-2023         # load Retrosheet seasons
 #   make build                          # dbt build
 #   make rebuild RELOAD=2022,2023       # rebuild seasons after a Retrosheet correction
+#   make export                         # fact/dimension tables to exports/*.csv for Tableau Public
 
 # Use the project venv without needing to activate it.
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
@@ -17,7 +18,7 @@ TF     := $(DOTENV) env -u SNOWFLAKE_ACCOUNT terraform -chdir=terraform
 SEASONS ?= 2023
 RELOAD  ?=
 
-.PHONY: help setup env tf-init tf-plan tf-apply load load-dry deps build rebuild
+.PHONY: help setup env tf-init tf-plan tf-apply load load-dry deps build rebuild export
 
 help:
 	@sed -n 's/^#   //p' Makefile
@@ -57,3 +58,6 @@ build: .env
 rebuild: .env
 	@test -n "$(RELOAD)" || { echo "Set RELOAD, e.g. make rebuild RELOAD=2022,2023"; exit 1; }
 	$(DOTENV) dbt build --select stg_events+ --vars '{reload_seasons: [$(RELOAD)]}'
+
+export: .env
+	python scripts/export_tableau.py

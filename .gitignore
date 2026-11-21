@@ -3,6 +3,9 @@ loader/.cache/
 .venv/
 __pycache__/
 
+# Tableau CSV exports
+exports/
+
 # dbt
 target/
 dbt_packages/
